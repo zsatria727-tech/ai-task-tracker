@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>AI Task Tracker</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,sans-serif;color:#1c2735;background:#f3f5f8;line-height:1.5}
+    *{box-sizing:border-box}body{margin:0}main{max-width:960px;margin:auto;padding:28px 18px 52px}
+    .hero{background:#192f49;color:#fff;padding:32px;border-radius:24px;margin-bottom:20px}
+    .eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#a8e4d2;font-weight:800}
+    h1{font-size:clamp(2rem,5vw,3rem);margin:4px 0 6px}h2{margin:0 0 14px;font-size:1.2rem}
+    p{margin:0 0 12px}.hero p{color:#d2deec;max-width:540px}
+    .grid{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:start}
+    .panel{background:white;border:1px solid #dce3eb;border-radius:18px;padding:20px}
+    label{display:block;font-weight:650;margin:10px 0 5px}
+    input,textarea,select,button{font:inherit}input,textarea,select{width:100%;padding:10px 12px;border:1px solid #aebccd;border-radius:9px;background:#fff;color:#1c2735}
+    textarea{resize:vertical;min-height:100px}
+    button{border:0;border-radius:9px;padding:10px 13px;font-weight:750;cursor:pointer;color:#163e36;background:#c7eee2}
+    button:hover{filter:brightness(.96)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #087e69;outline-offset:2px}
+    .primary{background:#075d4e;color:white;margin-top:15px;width:100%}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+    .stat{background:#edf3f9;border-radius:11px;padding:12px;font-size:.82rem;color:#4a5d76}
+    .stat strong{display:block;font-size:1.6rem;color:#1b344d}
+    .filter{display:flex;align-items:end;gap:8px;margin:8px 0 16px}.filter>div{flex:1}
+    .filter button{white-space:nowrap}.task{border:1px solid #dde5ed;border-radius:12px;padding:13px;margin:10px 0}
+    .task h3{margin:0 0 5px;overflow-wrap:anywhere}
+    .meta{font-size:.82rem;font-weight:700;color:#52677e}.description{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;color:#33465e}
+    .actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:10px}.actions select{width:auto;flex:1;min-width:120px}
+    .muted{font-size:.85rem;color:#53667b}.danger{color:#8a2a38;background:#fce8eb}
+    #message{min-height:1.5em;margin-top:12px;color:#1d594c;font-weight:650}
+    @media(max-width:720px){.grid{grid-template-columns:1fr}.hero{padding:24px}.panel{padding:16px}.filter{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="eyebrow">Personal workspace · AI-assisted workflow</div>
+    <h1>AI Task Tracker</h1>
+    <p>Susun pekerjaan, pilih asisten AI, dan pantau progres di satu tempat. Tidak perlu akun atau API key.</p>
+  </section>
+  <div class="grid">
+    <section class="panel" aria-labelledby="new-task">
+      <h2 id="new-task">Tugas baru</h2>
+      <form id="task-form">
+        <label for="title">Judul</label><input id="title" name="title" maxlength="100" required placeholder="Contoh: Buat landing page">
+        <label for="agent">Asisten</label>
+        <select id="agent" name="agent"><option>ChatGPT</option><option>Devin</option><option>Codex</option><option>Lainnya</option></select>
+        <label for="priority">Prioritas</label>
+        <select id="priority" name="priority"><option>Normal</option><option>Tinggi</option><option>Rendah</option></select>
+        <label for="notes">Instruksi / catatan</label>
+        <textarea id="notes" name="notes" maxlength="2000" placeholder="Apa hasil yang diinginkan?"></textarea>
+        <button class="primary" type="submit">+ Tambah tugas</button>
+      </form>
+      <p id="message" role="status" aria-live="polite"></p>
+      <p class="muted">Tugas disimpan di browser ini. Jangan masukkan kata sandi atau token API.</p>
+    </section>
+    <section class="panel" aria-labelledby="board">
+      <h2 id="board">Papan tugas</h2>
+      <div class="stats" aria-label="Ringkasan tugas">
+        <div class="stat"><strong id="stat-total">0</strong>Total</div>
+        <div class="stat"><strong id="stat-progress">0</strong>Dikerjakan</div>
+        <div class="stat"><strong id="stat-done">0</strong>Selesai</div>
+      </div>
+      <div class="filter"><div><label for="filter">Status</label><select id="filter"><option value="all">Semua tugas</option><option value="todo">Belum mulai</option><option value="doing">Dikerjakan</option><option value="done">Selesai</option></select></div><button id="export" type="button">Export JSON</button></div>
+      <div id="tasks" aria-live="polite"></div>
+      <p id="empty" class="muted">Belum ada tugas. Mulai dengan menambahkan satu ide.</p>
+    </section>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
