@@ -1,6 +1,6 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {createTask, decodeTasks, setStatus, getSummary, filterTasks, removeTask, makeBrief} = require('./app.js');
+const {createTask, decodeTasks, editTask, mergeBackup, setStatus, getSummary, filterTasks, removeTask, makeBrief} = require('./app.js');
 const task = createTask({title: '  Buat halaman  ', agent:'Devin', priority:'Tinggi', notes:'Uji di perangkat seluler'}, 'one', '2026-12-25');
 test('adds a task, trims title and defaults its status', () => {
   assert.equal(task.title, 'Buat halaman'); assert.equal(task.status, 'todo');
@@ -26,4 +26,23 @@ test('handles invalid storage and duplicate IDs', () => {
 test('makes a legible prompt for the selected assistant', () => {
   assert.match(makeBrief(task), /Asisten: Devin/);
   assert.match(makeBrief(task), /Uji di perangkat seluler/);
+});
+
+test('edits task details and retains status, ID and timestamp', () => {
+  const original = {...task, status:'doing'};
+  const updated = editTask([original], 'one', {title:'  Judul baru ', agent:'Codex', priority:'Rendah', notes:'Catatan'});
+  assert.deepEqual(updated[0], {...original, title:'Judul baru', agent:'Codex', priority:'Rendah', notes:'Catatan'});
+  assert.equal(original.title, task.title);
+  assert.throws(() => editTask([original], 'one', {title:' '}));
+});
+test('imports new tasks without overwriting or duplicating existing IDs', () => {
+  const other = createTask({title:'Baru', agent:'ChatGPT'}, 'two');
+  const result = mergeBackup([task], JSON.stringify([{...task, title:'Changed'}, other, other, null]));
+  assert.deepEqual(result.tasks, [task, other]);
+  assert.equal(result.added, 1);
+  assert.equal(result.skipped, 3);
+});
+test('rejects malformed backups without touching local tasks', () => {
+  for (const raw of ['broken', '{}', '[null]']) assert.throws(() => mergeBackup([task], raw));
+  assert.deepEqual(mergeBackup([task], '[]'), {tasks:[task], added:0, skipped:0});
 });

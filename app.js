@@ -25,6 +25,22 @@ function decodeTasks(raw) {
     });
   } catch { return []; }
 }
+function editTask(tasks, id, input) {
+  return tasks.map(task => task.id === id
+    ? {...createTask(input, task.id, task.createdAt), status: task.status}
+    : task);
+}
+function mergeBackup(tasks, raw) {
+  let incoming;
+  try { incoming = JSON.parse(raw); }
+  catch { throw new Error('File bukan JSON yang valid.'); }
+  if (!Array.isArray(incoming)) throw new Error('Cadangan harus berupa daftar tugas.');
+  const decoded = decodeTasks(raw);
+  if (incoming.length && !decoded.length) throw new Error('Tidak ada tugas yang valid dalam cadangan.');
+  const ids = new Set(tasks.map(task => task.id));
+  const added = decoded.filter(task => !ids.has(task.id));
+  return { tasks: [...tasks, ...added], added: added.length, skipped: incoming.length - added.length };
+}
 function setStatus(tasks, id, status) {
   if (!STATUSES.includes(status)) throw new Error('Status tidak valid.');
   return tasks.map(task => task.id === id ? {...task, status} : task);
@@ -39,7 +55,7 @@ function makeBrief(task) { return ['Judul: ' + task.title, 'Asisten: ' + task.ag
 function init() {
   const byId = id => document.getElementById(id);
   const form = byId('task-form'), taskList = byId('tasks'), filter = byId('filter'), message = byId('message');
-  let tasks = [];
+  let tasks = [], editingId = null;
   try { tasks = decodeTasks(localStorage.getItem(STORAGE_KEY)); } catch { message.textContent = 'Penyimpanan browser tidak tersedia.'; }
   function save() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); return true; }
@@ -51,6 +67,26 @@ function init() {
     if (className) el.className = className;
     return el;
   }
+  function resetEditor() {
+    editingId = null;
+    form.reset();
+    byId('new-task').textContent = 'Tugas baru';
+    byId('submit-task').textContent = '+ Tambah tugas';
+    byId('cancel-edit').hidden = true;
+  }
+  function startEdit(task) {
+    editingId = task.id;
+    for (const field of ['title', 'agent', 'priority', 'notes']) byId(field).value = task[field];
+    byId('new-task').textContent = 'Edit tugas';
+    byId('submit-task').textContent = 'Simpan perubahan';
+    byId('cancel-edit').hidden = false;
+    byId('title').focus();
+    message.textContent = 'Ubah detail tugas, lalu simpan.';
+  }
+  byId('cancel-edit').addEventListener('click', () => {
+    resetEditor();
+    message.textContent = 'Penyuntingan dibatalkan.';
+  });
   function render() {
     const summary = getSummary(tasks);
     byId('stat-total').textContent = summary.total;
@@ -75,13 +111,19 @@ function init() {
         try { await navigator.clipboard.writeText(makeBrief(task)); message.textContent = 'Brief disalin.'; }
         catch { message.textContent = 'Clipboard tidak tersedia. Salin instruksi secara manual.'; }
       });
+      const edit = makeEl('button', 'Edit');
+      edit.setAttribute('aria-label', 'Edit ' + task.title);
+      edit.addEventListener('click', () => startEdit(task));
       const remove = makeEl('button', 'Hapus', 'danger');
       remove.setAttribute('aria-label', 'Hapus ' + task.title);
       remove.addEventListener('click', () => {
         if (!window.confirm('Hapus tugas ini?')) return;
-        tasks = removeTask(tasks, task.id); if (save()) message.textContent = 'Tugas dihapus.'; render();
+        tasks = removeTask(tasks, task.id);
+        if (editingId === task.id) resetEditor();
+        if (save()) message.textContent = 'Tugas dihapus.';
+        render();
       });
-      actions.append(status, copy, remove); card.append(actions); taskList.append(card);
+      actions.append(status, edit, copy, remove); card.append(actions); taskList.append(card);
     }
   }
   form.addEventListener('submit', event => {
@@ -89,12 +131,28 @@ function init() {
     try {
       const data = Object.fromEntries(new FormData(form));
       const id = typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
-      tasks = [createTask(data, id), ...tasks];
-      if (save()) message.textContent = 'Tugas berhasil ditambahkan.';
-      form.reset(); filter.value = 'all'; render(); byId('title').focus();
+      const editing = editingId !== null;
+      tasks = editing ? editTask(tasks, editingId, data) : [createTask(data, id), ...tasks];
+      if (save()) message.textContent = editing ? 'Perubahan disimpan.' : 'Tugas berhasil ditambahkan.';
+      resetEditor(); filter.value = 'all'; render(); byId('title').focus();
     } catch (error) { message.textContent = error.message; }
   });
   filter.addEventListener('change', render);
+  const importFile = byId('import-file');
+  byId('import').addEventListener('click', () => importFile.click());
+  importFile.addEventListener('change', async () => {
+    const file = importFile.files[0];
+    if (!file) return;
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error('Ukuran cadangan maksimal 5 MB.');
+      const result = mergeBackup(tasks, await file.text());
+      if (!result.added) { message.textContent = 'Tidak ada tugas baru untuk diimpor.'; return; }
+      tasks = result.tasks;
+      if (save()) message.textContent = result.added + ' tugas diimpor; ' + result.skipped + ' dilewati.';
+      filter.value = 'all'; render();
+    } catch (error) { message.textContent = error.message || 'Gagal membaca cadangan.'; }
+    finally { importFile.value = ''; }
+  });
   byId('export').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(tasks, null, 2)], {type:'application/json'});
     const url = URL.createObjectURL(blob);
@@ -104,5 +162,5 @@ function init() {
   });
   render();
 }
-if (typeof module !== 'undefined' && module.exports) module.exports = {createTask, decodeTasks, setStatus, getSummary, filterTasks, removeTask, makeBrief};
+if (typeof module !== 'undefined' && module.exports) module.exports = {createTask, decodeTasks, editTask, mergeBackup, setStatus, getSummary, filterTasks, removeTask, makeBrief};
 if (typeof document !== 'undefined') init();

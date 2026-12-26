@@ -24,7 +24,7 @@
     .stat{background:#edf3f9;border-radius:11px;padding:12px;font-size:.82rem;color:#4a5d76}
     .stat strong{display:block;font-size:1.6rem;color:#1b344d}
     .filter{display:flex;align-items:end;gap:8px;margin:8px 0 16px}.filter>div{flex:1}
-    .filter button{white-space:nowrap}.task{border:1px solid #dde5ed;border-radius:12px;padding:13px;margin:10px 0}
+    .filter button{white-space:nowrap}.filter{flex-wrap:wrap}.task{border:1px solid #dde5ed;border-radius:12px;padding:13px;margin:10px 0}
     .task h3{margin:0 0 5px;overflow-wrap:anywhere}
     .meta{font-size:.82rem;font-weight:700;color:#52677e}.description{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;color:#33465e}
     .actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:10px}.actions select{width:auto;flex:1;min-width:120px}
@@ -51,7 +51,8 @@
         <select id="priority" name="priority"><option>Normal</option><option>Tinggi</option><option>Rendah</option></select>
         <label for="notes">Instruksi / catatan</label>
         <textarea id="notes" name="notes" maxlength="2000" placeholder="Apa hasil yang diinginkan?"></textarea>
-        <button class="primary" type="submit">+ Tambah tugas</button>
+        <button id="submit-task" class="primary" type="submit">+ Tambah tugas</button>
+        <button id="cancel-edit" type="button" hidden style="margin-top:8px">Batal edit</button>
       </form>
       <p id="message" role="status" aria-live="polite"></p>
       <p class="muted">Tugas disimpan di browser ini. Jangan masukkan kata sandi atau token API.</p>
@@ -63,7 +64,7 @@
         <div class="stat"><strong id="stat-progress">0</strong>Dikerjakan</div>
         <div class="stat"><strong id="stat-done">0</strong>Selesai</div>
       </div>
-      <div class="filter"><div><label for="filter">Status</label><select id="filter"><option value="all">Semua tugas</option><option value="todo">Belum mulai</option><option value="doing">Dikerjakan</option><option value="done">Selesai</option></select></div><button id="export" type="button">Export JSON</button></div>
+      <div class="filter"><div><label for="filter">Status</label><select id="filter"><option value="all">Semua tugas</option><option value="todo">Belum mulai</option><option value="doing">Dikerjakan</option><option value="done">Selesai</option></select></div><button id="import" type="button">Impor JSON</button><input id="import-file" type="file" accept=".json,application/json" hidden><button id="export" type="button">Export JSON</button></div>
       <div id="tasks" aria-live="polite"></div>
       <p id="empty" class="muted">Belum ada tugas. Mulai dengan menambahkan satu ide.</p>
     </section>

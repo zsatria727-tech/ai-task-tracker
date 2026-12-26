@@ -7,7 +7,11 @@ Aplikasi web sederhana untuk merencanakan pekerjaan dengan asisten AI seperti Ch
 - Memperbarui status: belum mulai, dikerjakan, atau selesai.
 - Memfilter tugas dan melihat ringkasan progres.
 - Menyalin brief untuk diteruskan ke asisten AI secara manual.
-- Menyimpan data pada browser dan mengekspor cadangan JSON.
+- Menyimpan data pada browser serta mengekspor dan mengimpor cadangan JSON.
+- Mengedit detail tugas tanpa mengubah identitas, status, atau waktu pembuatan.
+
+### Cadangkan dan pulihkan tugas
+Pilih **Export JSON** untuk menyimpan cadangan, lalu **Impor JSON** untuk memulihkan. Impor menambahkan hanya tugas dengan ID baru, tidak menimpa atau menghapus tugas yang ada. File dibatasi 5 MB dan diproses secara lokal, tanpa unggah ke server.
 
 ## Cara menjalankan
 1. Unduh atau clone repositori ini.
@@ -27,10 +31,10 @@ Jalankan unit test dengan Node.js:
 node --test app.test.cjs
 ```
 
-Tes mencakup pembuatan tugas, validasi input, perubahan status, filter, hapus, penyimpanan yang rusak, dan pembuatan brief.
+Tes mencakup pembuatan dan penyuntingan tugas, validasi input, perubahan status, filter, hapus, penyimpanan yang rusak, pembuatan brief, dan impor cadangan tanpa menimpa data.
 
 ## Ide berikutnya
-- Penyuntingan tugas dan impor cadangan JSON.
+- Pencarian berdasarkan judul dan asisten.
 - Integrasi API dengan persetujuan pengguna dan pengelolaan kredensial yang aman.
 - Penyimpanan antar perangkat.
 
