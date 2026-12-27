@@ -23,7 +23,7 @@
     .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
     .stat{background:#edf3f9;border-radius:11px;padding:12px;font-size:.82rem;color:#4a5d76}
     .stat strong{display:block;font-size:1.6rem;color:#1b344d}
-    .filter{display:flex;align-items:end;gap:8px;margin:8px 0 16px}.filter>div{flex:1}
+    .filter{display:flex;align-items:end;gap:8px;margin:8px 0 16px}.filter>div{flex:1;min-width:132px}
     .filter button{white-space:nowrap}.filter{flex-wrap:wrap}.task{border:1px solid #dde5ed;border-radius:12px;padding:13px;margin:10px 0}
     .task h3{margin:0 0 5px;overflow-wrap:anywhere}
     .meta{font-size:.82rem;font-weight:700;color:#52677e}.description{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;color:#33465e}
@@ -64,8 +64,11 @@
         <div class="stat"><strong id="stat-progress">0</strong>Dikerjakan</div>
         <div class="stat"><strong id="stat-done">0</strong>Selesai</div>
       </div>
-      <div class="filter"><div><label for="filter">Status</label><select id="filter"><option value="all">Semua tugas</option><option value="todo">Belum mulai</option><option value="doing">Dikerjakan</option><option value="done">Selesai</option></select></div><button id="import" type="button">Impor JSON</button><input id="import-file" type="file" accept=".json,application/json" hidden><button id="export" type="button">Export JSON</button></div>
-      <div id="tasks" aria-live="polite"></div>
+      <label for="task-search">Cari tugas</label><input id="task-search" type="search" maxlength="100" placeholder="Judul, catatan, atau asisten">
+      <div class="filter"><div><label for="filter">Status</label><select id="filter"><option value="all">Semua tugas</option><option value="todo">Belum mulai</option><option value="doing">Dikerjakan</option><option value="done">Selesai</option></select></div><div><label for="filter-agent">Asisten</label><select id="filter-agent"><option value="all">Semua asisten</option><option>ChatGPT</option><option>Devin</option><option>Codex</option><option>Lainnya</option></select></div><button id="reset-filters" type="button">Reset filter</button></div>
+      <div class="actions"><button id="import" type="button">Impor JSON</button><input id="import-file" type="file" accept=".json,application/json" hidden><button id="export" type="button">Export JSON</button></div>
+      <p id="result-count" class="muted" role="status" style="margin-top:12px"></p>
+      <div id="tasks"></div>
       <p id="empty" class="muted">Belum ada tugas. Mulai dengan menambahkan satu ide.</p>
     </section>
   </div>

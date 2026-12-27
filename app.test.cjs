@@ -46,3 +46,17 @@ test('rejects malformed backups without touching local tasks', () => {
   for (const raw of ['broken', '{}', '[null]']) assert.throws(() => mergeBackup([task], raw));
   assert.deepEqual(mergeBackup([task], '[]'), {tasks:[task], added:0, skipped:0});
 });
+
+test('combines status and assistant filters with case-insensitive search', () => {
+  const a = {...task, status:'doing'};
+  const b = {...createTask({title:'Buat dashboard', agent:'ChatGPT', notes:'Uji di ponsel'}, 'two'), status:'doing'};
+  const c = {...createTask({title:'Buat halaman', agent:'Devin'}, 'three'), status:'done'};
+  assert.deepEqual(filterTasks([a,b,c], 'doing', 'Devin', '  HALAMAN uji  '), [a]);
+  assert.deepEqual(filterTasks([a,b,c], 'all', 'all', 'ponsel'), [b]);
+  assert.deepEqual(filterTasks([a,b,c], 'done', 'Devin', ''), [c]);
+});
+test('search handles empty input and returns no results for unmatched words', () => {
+  assert.deepEqual(filterTasks([task], 'all', 'all', '   '), [task]);
+  assert.deepEqual(filterTasks([task], 'all', 'all', 'halaman pizza'), []);
+  assert.deepEqual(filterTasks([task], 'all', 'Codex', ''), []);
+});

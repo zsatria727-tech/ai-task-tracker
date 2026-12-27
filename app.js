@@ -48,13 +48,22 @@ function setStatus(tasks, id, status) {
 function getSummary(tasks) {
   return { total: tasks.length, doing: tasks.filter(t => t.status === 'doing').length, done: tasks.filter(t => t.status === 'done').length };
 }
-function filterTasks(tasks, status) { return status === 'all' ? tasks : tasks.filter(t => t.status === status); }
+function filterTasks(tasks, status, agent = 'all', query = '') {
+  const terms = String(query).toLocaleLowerCase('id').trim().split(/\s+/).filter(Boolean);
+  return tasks.filter(task => {
+    if (status !== 'all' && task.status !== status) return false;
+    if (agent !== 'all' && task.agent !== agent) return false;
+    const text = [task.title, task.notes, task.agent].join(' ').toLocaleLowerCase('id');
+    return terms.every(term => text.includes(term));
+  });
+}
 function removeTask(tasks, id) { return tasks.filter(task => task.id !== id); }
 function makeBrief(task) { return ['Judul: ' + task.title, 'Asisten: ' + task.agent, 'Prioritas: ' + task.priority, 'Instruksi: ' + (task.notes || 'Tambahkan detail yang diperlukan.')].join('\n'); }
 
 function init() {
   const byId = id => document.getElementById(id);
   const form = byId('task-form'), taskList = byId('tasks'), filter = byId('filter'), message = byId('message');
+  const agentFilter = byId('filter-agent'), query = byId('task-search');
   let tasks = [], editingId = null;
   try { tasks = decodeTasks(localStorage.getItem(STORAGE_KEY)); } catch { message.textContent = 'Penyimpanan browser tidak tersedia.'; }
   function save() {
@@ -66,6 +75,11 @@ function init() {
     if (text !== undefined) el.textContent = text;
     if (className) el.className = className;
     return el;
+  }
+  function resetFilters() {
+    filter.value = 'all';
+    agentFilter.value = 'all';
+    query.value = '';
   }
   function resetEditor() {
     editingId = null;
@@ -93,9 +107,10 @@ function init() {
     byId('stat-progress').textContent = summary.doing;
     byId('stat-done').textContent = summary.done;
     taskList.replaceChildren();
-    const visible = filterTasks(tasks, filter.value);
+    const visible = filterTasks(tasks, filter.value, agentFilter.value, query.value);
+    byId('result-count').textContent = visible.length + ' dari ' + tasks.length + ' tugas';
     byId('empty').hidden = visible.length > 0;
-    byId('empty').textContent = tasks.length ? 'Tidak ada tugas dengan status ini.' : 'Belum ada tugas. Mulai dengan menambahkan satu ide.';
+    byId('empty').textContent = tasks.length ? 'Tidak ada tugas yang cocok dengan pencarian atau filter.' : 'Belum ada tugas. Mulai dengan menambahkan satu ide.';
     for (const task of visible) {
       const card = makeEl('article', undefined, 'task');
       card.append(makeEl('h3', task.title), makeEl('div', task.agent + ' · ' + task.priority, 'meta'));
@@ -134,10 +149,17 @@ function init() {
       const editing = editingId !== null;
       tasks = editing ? editTask(tasks, editingId, data) : [createTask(data, id), ...tasks];
       if (save()) message.textContent = editing ? 'Perubahan disimpan.' : 'Tugas berhasil ditambahkan.';
-      resetEditor(); filter.value = 'all'; render(); byId('title').focus();
+      resetEditor(); resetFilters(); render(); byId('title').focus();
     } catch (error) { message.textContent = error.message; }
   });
   filter.addEventListener('change', render);
+  agentFilter.addEventListener('change', render);
+  query.addEventListener('input', render);
+  byId('reset-filters').addEventListener('click', () => {
+    resetFilters();
+    render();
+    query.focus();
+  });
   const importFile = byId('import-file');
   byId('import').addEventListener('click', () => importFile.click());
   importFile.addEventListener('change', async () => {
@@ -149,7 +171,7 @@ function init() {
       if (!result.added) { message.textContent = 'Tidak ada tugas baru untuk diimpor.'; return; }
       tasks = result.tasks;
       if (save()) message.textContent = result.added + ' tugas diimpor; ' + result.skipped + ' dilewati.';
-      filter.value = 'all'; render();
+      resetFilters(); render();
     } catch (error) { message.textContent = error.message || 'Gagal membaca cadangan.'; }
     finally { importFile.value = ''; }
   });

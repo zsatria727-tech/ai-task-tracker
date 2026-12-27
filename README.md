@@ -5,7 +5,8 @@ Aplikasi web sederhana untuk merencanakan pekerjaan dengan asisten AI seperti Ch
 ## Fitur
 - Menyimpan tugas, asisten, prioritas, dan instruksi.
 - Memperbarui status: belum mulai, dikerjakan, atau selesai.
-- Memfilter tugas dan melihat ringkasan progres.
+- Mencari judul, catatan, dan asisten secara langsung, serta menggabungkan filter status dan asisten.
+- Melihat jumlah hasil pencarian dan ringkasan progres keseluruhan.
 - Menyalin brief untuk diteruskan ke asisten AI secara manual.
 - Menyimpan data pada browser serta mengekspor dan mengimpor cadangan JSON.
 - Mengedit detail tugas tanpa mengubah identitas, status, atau waktu pembuatan.
@@ -31,10 +32,10 @@ Jalankan unit test dengan Node.js:
 node --test app.test.cjs
 ```
 
-Tes mencakup pembuatan dan penyuntingan tugas, validasi input, perubahan status, filter, hapus, penyimpanan yang rusak, pembuatan brief, dan impor cadangan tanpa menimpa data.
+Tes mencakup pembuatan dan penyuntingan tugas, validasi input, perubahan status, filter, hapus, penyimpanan yang rusak, pembuatan brief, impor cadangan tanpa menimpa data, serta pencarian dengan filter gabungan.
 
 ## Ide berikutnya
-- Pencarian berdasarkan judul dan asisten.
+- Pengurutan tugas berdasarkan prioritas atau tanggal.
 - Integrasi API dengan persetujuan pengguna dan pengelolaan kredensial yang aman.
 - Penyimpanan antar perangkat.
 
